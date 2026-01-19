@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARG_01</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- Overlay CRT / Corrupção (scanlines + noise + rollbar) -->
+  <div id="corrupcao-overlay" aria-hidden="true">
+    <div class="rollbar"></div>
+  </div>
+
+  <div id="layout">
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div id="conteudo">
+      <!-- TEXTO NARRATIVO DO NÍVEL -->
+      <div id="texto-nivel" aria-live="polite"></div>
+
+      <!-- CONTEÚDO CENTRAL -->
+      <div id="centro">
+        <img id="imagem-dica" src="" alt="" hidden>
+        <pre id="arquivo-txt" hidden></pre>
+        <audio id="audio-player" controls hidden></audio>
+        <video id="video-player" controls hidden></video>
+
+        <!-- EMBED PARA SPLINE / IFRAME -->
+        <div id="embed-frame" hidden aria-label="Conteúdo interativo"></div>
+      </div>
+    </div>
+
+    <!-- COLUNA DE RECURSOS / NOTAS -->
+    <aside id="notas-container">
+      <!-- PASSWORD -->
+      <form id="senha-container" autocomplete="off">
+        <span class="cadeado" aria-hidden="true">🔒</span>
+        <label for="senha" class="sr-only">Password</label>
+        <input
+          type="text"
+          id="senha"
+          name="senha"
+          placeholder="Password"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        >
+        <button id="btn-senha-ok" type="submit">OK</button>
+      </form>
+
+      <h2>RECURSOS</h2>
+
+      <!-- TOOLBAR -->
+      <div id="toolbar">
+        <div>
+          <button id="btn-bold" type="button" aria-label="Negrito"><b>B</b></button>
+          <button id="btn-italic" type="button" aria-label="Itálico"><i>I</i></button>
+          <button id="btn-underline" type="button" aria-label="Sublinhado"><u>U</u></button>
+          <input id="color-picker" type="color" aria-label="Cor do texto">
+        </div>
+
+        <!-- DROPDOWN -->
+        <div id="dropdown">
+          <button
+            id="dropdown-toggle"
+            type="button"
+            aria-label="Abrir ficheiros"
+            aria-expanded="false"
+            aria-controls="dropdown-docs"
+          >📁</button>
+          <div id="dropdown-docs" role="menu" aria-label="Ficheiros do nível"></div>
+        </div>
+      </div>
+
+      <!-- NOTAS -->
+      <div
+        id="notas"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        spellcheck="false"
+      ></div>
+    </aside>
+  </div>
+
+  <!-- INDICADOR DE NÍVEL + RESET -->
+  <div id="nivel-indicador">
+    <button id="reset-nivel" type="button" title="Voltar ao início" aria-label="Voltar ao início">⟲</button>
+    <span id="nivel-texto">LVL 1</span>
+  </div>
+
+  <!-- FOLIUM -->
+  <div id="folium-container">
+    <div id="folium" role="button" tabindex="0" aria-label="Folium">
+      <img id="petalas" src="folium-petalas.png" alt="Pétalas do Folium">
+      <img id="olho" src="folium-olho-aberto.png" alt="Olho do Folium">
+    </div>
+
+    <!-- BALÃO DE FALA -->
+    <div id="balao" aria-live="polite" aria-hidden="true">
+      <span id="texto-folium"></span>
+      <div id="botoes-dica">
+        <button id="btn-folium-sim" type="button">Sim</button>
+        <button id="btn-folium-nao" type="button">Não</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

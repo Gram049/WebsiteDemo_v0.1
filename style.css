@@ -1,0 +1,479 @@
+/* =========================================================
+   ARG Web – Style (clean)
+   - CRT overlay (scanlines + noise + rollbar)
+   - Corrupção via CSS vars: --cor (0..1)
+   - Glitch subtil do Folium quando body.cor-glitch
+   ========================================================= */
+
+:root{
+  --bg: #000;
+  --fg: #fff;
+  --muted: #888;
+  --border: 1px solid var(--fg);
+  --hover: #222;
+
+  /* corrupção injectada pelo JS (0..1) */
+  --cor: 0;
+}
+
+*{ box-sizing: border-box; }
+
+body{
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: monospace;
+}
+
+/* =========================================================
+   CRT / Corrupção overlay
+   - classes no body: cor-v1/cor-v2/cor-v3 controlam velocidade
+   ========================================================= */
+#corrupcao-overlay{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147483647;
+}
+
+/* scanlines + noise */
+#corrupcao-overlay::before,
+#corrupcao-overlay::after{
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* scanlines horizontais com scroll vertical */
+#corrupcao-overlay::before{
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.12) 0px,
+    rgba(255,255,255,0.12) 1px,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0) 6px
+  );
+  background-size: 100% 6px;
+  animation: scanlines-scroll 2.6s linear infinite;
+  opacity: calc(var(--cor) * 0.55);
+}
+
+/* noise horizontal */
+#corrupcao-overlay::after{
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255,255,255,0.06) 0px,
+    rgba(255,255,255,0.06) 1px,
+    rgba(0,0,0,0) 3px,
+    rgba(0,0,0,0) 7px
+  );
+  opacity: calc(var(--cor) * 0.30);
+}
+
+/* rollbar */
+#corrupcao-overlay .rollbar{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 18vh;
+  top: -25vh;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,0.14) 45%,
+    rgba(255,255,255,0.22) 50%,
+    rgba(255,255,255,0.14) 55%,
+    rgba(255,255,255,0) 100%
+  );
+
+  opacity: calc(var(--cor) * 0.45);
+  filter: blur(0.2px);
+  animation: rollbar-drop 8.0s linear infinite;
+}
+
+/* velocidades por intensidade */
+body.cor-v1 #corrupcao-overlay::before{ animation-duration: 2.9s; }
+body.cor-v2 #corrupcao-overlay::before{ animation-duration: 2.2s; }
+body.cor-v3 #corrupcao-overlay::before{ animation-duration: 1.6s; }
+
+body.cor-v1 #corrupcao-overlay .rollbar{ animation-duration: 9.2s; }
+body.cor-v2 #corrupcao-overlay .rollbar{ animation-duration: 7.8s; }
+body.cor-v3 #corrupcao-overlay .rollbar{ animation-duration: 6.3s; }
+
+@keyframes scanlines-scroll{
+  from { background-position: 0 0; }
+  to   { background-position: 0 140px; }
+}
+
+@keyframes rollbar-drop{
+  0%   { transform: translateY(0); opacity: 0; }
+  5%   { opacity: calc(var(--cor) * 0.45); }
+  18%  { transform: translateY(140vh); opacity: calc(var(--cor) * 0.45); }
+  22%  { opacity: 0; }
+  100% { transform: translateY(140vh); opacity: 0; }
+}
+
+/* Acessibilidade: label invisível */
+.sr-only{
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout */
+#layout{
+  display: flex;
+  height: 100vh;
+  min-height: 100dvh;
+}
+
+#conteudo{
+  flex: 3;
+  padding: 40px;
+  position: relative;
+}
+
+#texto-nivel{
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  max-width: 60%;
+  text-align: left;
+  pointer-events: none;
+  filter: contrast(calc(1 + var(--cor) * 0.12));
+}
+
+#centro{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+}
+
+#conteudo img{
+  max-width: 65%;
+  border: var(--border);
+  image-rendering: crisp-edges;
+}
+
+#arquivo-txt{
+  max-width: 65%;
+  white-space: pre-wrap;
+  text-align: left;
+  font-family: monospace;
+}
+
+#audio-player{
+  border: none;
+  min-width: 70%;
+  max-width: 70%;
+}
+
+#video-player{ max-width: 65%; }
+
+[hidden]{ display: none !important; }
+
+/* Embed (Spline / iframe) */
+#embed-frame{
+  width: min(1100px, 85vw);
+  height: min(600px, 60vh);
+  border: var(--border);
+  background: #000;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+#embed-frame iframe{
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Notas / Recursos */
+#notas-container{
+  flex: 1;
+  border-left: var(--border);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+#senha-container{
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+#senha-container .cadeado{ font-size: 1.2em; }
+
+#senha{
+  flex: 1;
+  background: var(--bg);
+  color: var(--fg);
+  border: var(--border);
+  padding: 5px;
+  font-family: monospace;
+}
+
+#senha-container button{
+  background: var(--bg);
+  color: var(--fg);
+  border: var(--border);
+  cursor: pointer;
+  padding: 5px 10px;
+}
+
+#senha-container button:hover{ background-color: var(--hover); }
+
+#notas-container h2{ margin: 5px 0; }
+
+#toolbar{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+#toolbar div button,
+#toolbar input[type="color"],
+#dropdown-toggle{
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0 2px 0 0;
+  background: var(--bg);
+  color: var(--fg);
+  border: var(--border);
+  cursor: pointer;
+  font-family: monospace;
+}
+
+#toolbar input[type="color"]{
+  appearance: none;
+  -webkit-appearance: none;
+  vertical-align: middle;
+}
+
+#toolbar div button:hover,
+#toolbar input[type="color"]:hover,
+#dropdown-toggle:hover{
+  background-color: var(--hover);
+}
+
+/* Dropdown */
+#dropdown{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+#dropdown-docs{
+  position: absolute;
+  right: 0;
+  top: 35px;
+  background: var(--bg);
+  border: var(--border);
+  z-index: 100;
+  display: none;
+  min-width: 180px;
+}
+
+#dropdown-docs.show{ display: block; }
+
+.dropdown-item{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: var(--fg);
+  text-decoration: none;
+  font-family: monospace;
+}
+
+.dropdown-item:hover{ background: var(--hover); }
+
+.download-btn{
+  opacity: 0.8;
+  cursor: pointer;
+  color: var(--fg);
+  margin-left: 5px;
+  border: var(--border);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.download-btn:hover{ opacity: 1; }
+
+/* Notas */
+#notas{
+  flex: 1;
+  border: var(--border);
+  padding: 10px;
+  overflow-y: auto;
+  position: relative;
+}
+
+#notas.placeholder::before{
+  content: "Notas...";
+  color: var(--muted);
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  pointer-events: none;
+}
+
+/* Folium */
+#folium-container{
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 200;
+}
+
+#folium{
+  width: 80px;
+  height: 80px;
+  position: relative;
+  cursor: pointer;
+  animation: flutuar 2s ease-in-out infinite;
+}
+
+#petalas,
+#olho{
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#olho{ animation: flutuar-olho 2s ease-in-out infinite; }
+
+/* Balão */
+#balao{
+  width: 230px;
+  min-height: 64px;
+  padding: 10px;
+  border-radius: 8px;
+  border: var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.85em;
+  display: flex;
+  flex-direction: column;
+
+  position: absolute;
+  left: 110%;
+  top: 0px;
+  z-index: 300;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+#balao.ativo{ opacity: 1; }
+#balao.com-botoes{ pointer-events: auto; }
+
+#texto-folium{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+#balao.com-botoes #texto-folium{ align-items: flex-start; }
+
+body.cor-glitch #texto-folium{
+  text-shadow:
+    calc(var(--cor) * 2px) 0 rgba(255,0,0,0.30),
+    calc(var(--cor) * -2px) 0 rgba(0,255,255,0.20);
+  filter: contrast(calc(1 + var(--cor) * 0.20));
+    animation: texto-tremer 120ms steps(2, end) infinite;
+  will-change: transform;
+}
+@keyframes texto-tremer{
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(0.4px, -0.3px); }
+  50%  { transform: translate(-0.5px, 0.3px); }
+  75%  { transform: translate(0.3px, 0.5px); }
+  100% { transform: translate(0, 0); }
+}
+
+#botoes-dica{
+  margin-top: 8px;
+  display: none;
+}
+
+#balao.com-botoes #botoes-dica{ display: block; }
+
+#botoes-dica button{
+  background: var(--bg);
+  color: var(--fg);
+  border: var(--border);
+  margin-right: 5px;
+  cursor: pointer;
+}
+
+#botoes-dica button:hover{ background-color: var(--hover); }
+
+/* Indicador de nível */
+#nivel-indicador{
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0.9;
+  z-index: 500;
+}
+
+#nivel-texto{ font-size: 1em; color: var(--fg); }
+
+#reset-nivel{
+  background: var(--bg);
+  color: var(--fg);
+  border: 0;
+  font-size: 0.9em;
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+#reset-nivel:hover{ background-color: var(--hover); }
+
+/* Foco visível */
+button:focus-visible,
+#folium:focus-visible,
+#notas:focus-visible,
+#senha:focus-visible,
+#dropdown-toggle:focus-visible{
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* Animações */
+@keyframes flutuar{
+  0%, 100%{ transform: translateY(0); }
+  50%{ transform: translateY(-5px); }
+}
+
+@keyframes flutuar-olho{
+  0%, 100%{ transform: translateY(0); }
+  50%{ transform: translateY(-2px); }
+}
